@@ -3,6 +3,8 @@ const CELL_SIZE = 20;
 const COLS = WIDTH / CELL_SIZE;
 const ROWS = HEIGHT / CELL_SIZE;
 const BASE_FPS = 5;
+const MAX_FPS = 20;
+const SCORE_PER_LEVEL = 5;
 const MATH_INTERVAL = 20000;
 const MIN_SPEED = 1;
 
@@ -52,8 +54,13 @@ function resetGame() {
   slowdownMultiplier = 1.0;
 }
 
+function getLevel(score) {
+  return Math.floor(score / SCORE_PER_LEVEL);
+}
+
 function getSpeed(score, slowdownMultiplier) {
-  return Math.max(MIN_SPEED, Math.floor(BASE_FPS * Math.pow(1.01, score) * slowdownMultiplier));
+  const baseFps = Math.min(MAX_FPS, BASE_FPS + getLevel(score));
+  return Math.max(MIN_SPEED, Math.floor(baseFps * slowdownMultiplier));
 }
 
 function generateMathProblem() {
@@ -186,7 +193,9 @@ function draw() {
   ctx.fillStyle = '#fff';
   ctx.font = '24px Arial';
   ctx.textBaseline = 'top';
-  ctx.fillText(`Счёт: ${score}  Скорость: ${speed} FPS`, 10, 10);
+  ctx.fillText(`Счёт: ${score}`, 10, 10);
+  ctx.font = '18px Arial';
+  ctx.fillText(`Уровень: ${getLevel(score) + 1}  Скорость: ${speed} FPS`, 10, 42);
 
   let timerText;
   if (gameState === 'playing') {
